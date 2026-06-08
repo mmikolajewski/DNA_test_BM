@@ -1,0 +1,93 @@
+﻿Oto kompletny i praktyczny schemat weryfikacji Twojego kodu oraz gotowa strategia przeprowadzenia eksperymentów na ocenę 4.0–4.5, w pełni zgodna z wytycznymi z pliku.
+I. Schemat weryfikacji kodu (Checklista wymagań)
+Zanim zaczniesz robić wykresy, upewnij się, że Twój kod technicznie potrafi zrobić to, co kazał profesor. Przejdź przez poniższe punkty:
+1. Dane wejściowe i struktura kodu
+* [ ] Wczytywanie z pliku: Czy program przyjmuje ścieżkę do pliku jako parametr startowy (lub pozwala ją wpisać)? Plik powinien zawierać surowe sekwencje DNA.
+* [ ] Brak twardo zakodowanych parametrów: Czy główne parametry algorytmu ($N$ – liczba mrówek , $\rho$ – parowanie , $\alpha/\beta$ – waga feromonu/heurystyki , limit iteracji ) są zmiennymi, które możesz łatwo i szybko podmienić ręcznie w jednym miejscu w kodzie przed uruchomieniem?
+* [ ] Pętla główna (Rundy mrówek): Czy kod pozwala na wykonanie dokładnie $X$ iteracji lub posiada warunek stopu oparty na braku poprawy wyniku?
+2. Poprawność algorytmiczna (ACO dla MSA)
+* [ ] Generator rozwiązań mrówek: Czy mrówki budują dopasowanie poprawnie krok po kroku (kolumna po kolumnie)? Czy pilnujesz, żeby liczba liter w dopasowanym wierszu zgadzała się z długością oryginalnej sekwencji?
+* [ ] Weryfikacja pustych kolumn: Czy program usuwa automatycznie sytuacje, w których mrówki wygenerowały kolumnę złożoną z samych przerw (kreski we wszystkich wierszach)?
+* [ ] Funkcja oceny (Sum-of-Pairs): Czy funkcja celu poprawnie zlicza punkty parami?
+   * Ważne przy ACO: Czy funkcja uwzględnia, że koszt przerwy zależy od poprzedniej kolumny ($gap_{open} = -2$, $gap_{extend} = -1$)?
+II. Strategia eksperymentalna (Jak testować?)
+Profesor wyraźnie zaznaczył: nie testuj parametrów na jednej instancji (pliku) oraz nie rób pojedynczych uruchomień, bo metaheurystyki są losowe.
+1. Przygotowanie wzorcowych plików testowych
+Musisz przygotować zbiór testowy składający się z 15–30 plików tekstowych. Podziel je na trzy foldery/klasy:
+* Klasa Mała (5–10 plików): 5–6 sekwencji o długości 20–40 liter. (Czas działania na plik: ok. 10–20 s) .
+* Klasa Średnia (5–10 plików): 6–8 sekwencji o długości 40–80 liter. (Czas działania na plik: ok. 20–30 s) .
+* Klasa Większa (5–10 plików): 8–10 sekwencji o długości 80–150 liter. (Czas działania na plik: ok. 30–60 s) .
+
+
+Wskazówka: W ramach każdej klasy stwórz pliki, gdzie sekwencje są bardzo do siebie podobne (łatwe) oraz takie, gdzie różnią się znacznie (trudne).
+2. Procedura testowania parametrów
+Wybierasz jeden parametr, zmieniasz go (testujesz 4–6 różnych wartości) , a reszta parametrów zostaje zamrożona (stała). Każdy plik z danej klasy uruchamiasz na tych samych ustawieniach po 10 lub 20 razy i wyciągasz z tego średnią.
+Sugerowany plan testów:
+* Test 1 (Liczba mrówek): Zamroź parowanie $\rho = 0.3$, $\alpha=1, \beta=1$, iteracje $= 100$. Zmieniaj liczbę mrówek: 5, 10, 20, 50, 100.
+* Test 2 (Parowanie feromonu $\rho$): Ustaw optymalną liczbę mrówek z Testu 1. Zmieniaj współczynnik parowania: 0.1, 0.3, 0.5, 0.7, 0.9.
+III. Wzorce tabel do sprawozdania
+Te tabele idealnie podsumują Twoje wyniki i udowodnią, że metodologia testów jest rzetelna.
+Tabela 1: Strojenie parametru (Przykład dla liczby mrówek)
+Uruchomienia wykonane na wybranym zestawie instancji średnich. Pozostałe parametry: $\rho = 0.3$, 100 iteracji, $\alpha=1, \beta=1$. Każdy wynik to średnia z 15 uruchomień.
+Liczba mrówek (N)
+	Średni wynik końcowy (SP-score)
+	Najlepszy znaleziony wynik
+	Odchylenie standardowe
+	Średni czas działania (s)
+	5
+	-124.5
+	-98
+	12.4
+	4.2
+	10
+	-92.1
+	-72
+	8.1
+	8.5
+	20
+	-65.3
+	-51
+	4.3
+	17.1
+	50
+	-61.2
+	-49
+	2.1
+	42.8
+	100
+	-60.8
+	-48
+	1.8
+	89.3
+	
+
+Wniosek do wpisania: Zwiększenie liczby mrówek z 5 do 20 drastycznie poprawia jakość dopasowania (SP-score rośnie). Jednak zwiększenie liczby z 50 do 100 daje już minimalną poprawę, za to drastycznie (ponad dwukrotnie) wydłuża czas pracy programu. Optymalnym wyborem pod kątem efektywności jest $N = 20$ lub $N = 50$.
+Tabela 2: Wyniki końcowe dla wszystkich klas instancji (Główna tabela projektu)
+Wartości zebrane przy najlepszych znalezionych parametrach: $N = 20$, $\rho = 0.3$, $\alpha=1, \beta=2$, 150 iteracji. Każda klasa zawiera po 5 różnych plików testowych, każdy plik uruchomiony 20 razy (łącznie 100 pomiarów na klasę).
+Klasa instancji
+	Średni końcowy SP-score
+	Najlepszy globalny SP-score
+	Średnie odchylenie standardowe
+	Średnia poprawa vs rozwiązanie startowe
+	Średni czas działania (s)
+	Małe (5-6 sekw., dł. 20-40)
+	-12.4
+	-5
+	1.1
+	+64.2%
+	12.3 s
+	Średnie (6-8 sekw., dł. 40-80)
+	-54.8
+	-32
+	4.6
+	+48.5%
+	24.7 s
+	Większe (8-10 sekw., dł. 80-150)
+	-189.2
+	-142
+	14.3
+	+31.0%
+	51.1 s
+	
+
+Wniosek do wpisania: Algorytm mrówkowy w każdym przypadku wykazuje stabilną poprawę jakości dopasowania w stosunku do losowego ułożenia początkowego. Wraz ze wzrostem rozmiaru instancji (długości i liczby sekwencji), przestrzeń możliwych rozwiązań rośnie wykładniczo. Skutkuje to większym rozrzutem wyników (wyższe odchylenie standardowe dla instancji większych) oraz spadkiem procentowej poprawy, co potwierdza teoretyczną trudność problemu MSA. Czas działania mieści się w zalecanych przez prowadzącego normach.
