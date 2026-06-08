@@ -1,0 +1,1 @@
+"""Logika algorytmu MSA ACO."""
