@@ -60,6 +60,9 @@ QUICK_INSTANCES = [
     "dna_srednie_latwe_01.txt",
     "dna_srednie_srednie_01.txt",
     "dna_srednie_trudne_01.txt",
+    "dna_wieksze_srednie_01.txt",
+    "dna_wieksze_srednie_02.txt",
+    "dna_wieksze_trudne_01.txt",
 ]
 
 

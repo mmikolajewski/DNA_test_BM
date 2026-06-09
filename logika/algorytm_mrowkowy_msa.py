@@ -19,6 +19,7 @@ class ACOParams:
     gap_extend: int = -1
 
 
+# Tutaj dopisalem sprawdzanie czy parametry algorytmu maja sens przed startem liczenia
 def validate_params(params):
     if params.ants < 1:
         raise ValueError("Liczba mrowek musi byc dodatnia.")
@@ -30,6 +31,7 @@ def validate_params(params):
         raise ValueError("Alpha i beta nie moga byc ujemne.")
 
 
+# Tutaj dopisalem sprawdzanie wejscia zeby bylo poprawne DNA i co najmniej dwie sekwencje
 def validate_sequences(sequences):
     if len(sequences) < 2:
         raise ValueError("Potrzeba co najmniej 2 sekwencji.")
@@ -43,6 +45,7 @@ def validate_sequences(sequences):
             raise ValueError(f"Niepoprawne znaki DNA: {sorted(invalid)}")
 
 
+# Ta funkcja sprawdzala czy dopasowanie dalej bylo poprawne po dodaniu luk
 def validate_alignment(sequences, alignment):
     widths = {len(row) for row in alignment}
     if len(widths) != 1:
@@ -57,6 +60,7 @@ def validate_alignment(sequences, alignment):
             raise ValueError("Dopasowanie zawiera kolumne z samych luk.")
 
 
+# Tutaj funkcja liczy wynik dla jednej pary sekwencji w gotowym dopasowaniu
 def score_pair(row_a, row_b, params):
     score = 0
     previous_was_gap = False
@@ -77,8 +81,9 @@ def score_pair(row_a, row_b, params):
     return score
 
 
+# Tutaj funkcja sumuje wyniki wszystkich par czyli klasyczny SP-score dla calego dopasowania
 def score_alignment(alignment, params):
-    # SP-score: sumujemy wyniki wszystkich par sekwencji.
+    # SP-score: sumujemy wyniki wszystkich par sekwencji
     total = 0
     for i in range(len(alignment)):
         for j in range(i + 1, len(alignment)):
@@ -86,6 +91,7 @@ def score_alignment(alignment, params):
     return total
 
 
+# Czasem po budowaniu dopasowania mogla wyjsc kolumna z samych luk wiec tu dopisalem usuwanie
 def remove_empty_columns(alignment):
     good_columns = []
     for col in range(len(alignment[0])):
@@ -95,8 +101,9 @@ def remove_empty_columns(alignment):
     return ["".join(row[col] for col in good_columns) for row in alignment]
 
 
+# To bylo losowe dopasowanie startowe glownie po to zeby miec punkt odniesienia do poprawy
 def random_start_alignment(sequences, seed):
-    # Losowe poprawne dopasowanie sluzy tylko jako punkt odniesienia.
+    # Losowe poprawne dopasowanie sluzylo tylko jako punkt odniesienia
     rng = random.Random(seed)
     positions = [0] * len(sequences)
     lengths = [len(seq) for seq in sequences]
@@ -117,9 +124,10 @@ def random_start_alignment(sequences, seed):
     return remove_empty_columns(alignment)
 
 
+# Tutaj zaznaczylem mozliwe ruchy mrowki czyli ktore sekwencje dadza litere w kolejnej kolumnie
 def possible_moves(positions, lengths):
-    # Ruch mrowki oznacza wybor sekwencji, z ktorych pobieramy kolejna litere.
-    # Pozostale sekwencje dostaja w tej kolumnie luke '-'.
+    # Ruch mrowki oznacza wybor sekwencji z ktorych pobierana jest kolejna litera
+    # Pozostale sekwencje dostawaly w tej kolumnie luke '-'
     unfinished = [i for i in range(len(lengths)) if positions[i] < lengths[i]]
     moves = []
 
@@ -130,6 +138,7 @@ def possible_moves(positions, lengths):
     return moves
 
 
+# Z wybranego ruchu funkcja robi jedna kolumne dopasowania: litera albo luka
 def move_to_column(sequences, positions, move):
     column = []
     for i in range(len(sequences)):
@@ -140,8 +149,9 @@ def move_to_column(sequences, positions, move):
     return column
 
 
+# Prosta ocena lokalna kolumny zeby mrowka wolala sensowne kolumny zamiast calkiem losowych
 def column_heuristic(column, params):
-    # Prosta heurystyka: lepsze sa kolumny z duza liczba zgodnych liter.
+    # Prosta heurystyka lepsze byly kolumny z duza liczba zgodnych liter
     score = 0
     for i in range(len(column)):
         for j in range(i + 1, len(column)):
@@ -160,6 +170,7 @@ def column_heuristic(column, params):
     return max(score + 10.0, 0.1)
 
 
+# Tutaj mrowka wybiera ruch na podstawie feromonu i heurystyki
 def choose_move(rng, sequences, positions, lengths, pheromone, params):
     moves = possible_moves(positions, lengths)
     weights = []
@@ -168,7 +179,7 @@ def choose_move(rng, sequences, positions, lengths, pheromone, params):
         column = move_to_column(sequences, positions, move)
         tau = pheromone.get(move, 1.0)
         eta = column_heuristic(column, params)
-        # Klasyczna idea ACO: feromon^alpha * heurystyka^beta.
+        # Klasyczna idea ACO feromon^alpha * heurystyka^beta
         weights.append((tau ** params.alpha) * (eta ** params.beta))
 
     total = sum(weights)
@@ -183,6 +194,7 @@ def choose_move(rng, sequences, positions, lengths, pheromone, params):
     return moves[-1]
 
 
+# Ta funkcja budowala cale dopasowanie jednej mrowki od poczatku do konca
 def build_ant_alignment(rng, sequences, pheromone, params):
     positions = [0] * len(sequences)
     lengths = [len(seq) for seq in sequences]
@@ -203,21 +215,24 @@ def build_ant_alignment(rng, sequences, pheromone, params):
     return remove_empty_columns(alignment), used_moves
 
 
+# Tutaj dopisalem parowanie feromonu czyli stare informacje stopniowo slably
 def evaporate_pheromone(pheromone, params):
-    # Parowanie oslabia stare decyzje, zeby algorytm nie utknal za szybko.
+    # Parowanie oslabialo stare decyzje zeby algorytm nie utknal za szybko
     for move in list(pheromone.keys()):
         pheromone[move] *= (1.0 - params.evaporation)
         if pheromone[move] < 0.000001:
             del pheromone[move]
 
 
+# Tutaj dopisalem dodawanie feromonu do ruchow ktore wystapily w dobrym rozwiazaniu
 def add_pheromone(pheromone, moves, score, params):
-    # Wzmacniamy ruchy, ktore wystapily w najlepszym rozwiazaniu danej iteracji.
+    # Wzmacniane sa ruchy ktore wystapily w najlepszym rozwiazaniu danej iteracji
     amount = params.deposit * max(1.0, score + 100.0)
     for move in moves:
         pheromone[move] = pheromone.get(move, 1.0) + amount
 
 
+# Glowna petla ACO iteracje mrowki wybor najlepszego wyniku i aktualizacja feromonu
 def run_aco(sequences, params):
     validate_sequences(sequences)
     validate_params(params)
@@ -252,6 +267,7 @@ def run_aco(sequences, params):
     return best_alignment, best_score, best_scores_by_iteration
 
 
+# Funkcja zbiorcza robi wynik startowy odpala ACO i zwraca wszystko co potem zapisujemy
 def solve_msa(sequences, params):
     validate_sequences(sequences)
     validate_params(params)

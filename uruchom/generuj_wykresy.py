@@ -39,26 +39,36 @@ def sorted_items(data):
     return sorted(data.items(), key=sort_key)
 
 
+def parameter_label(test_name):
+    labels = {
+        "liczba_iteracji": "Liczba iteracji",
+        "liczba_mrowek": "Liczba mrowek",
+        "wplyw_heurystyki": "Parametr beta",
+    }
+    return labels.get(test_name, test_name)
+
+
 def collect_charts(rows):
     charts = []
 
     for test_name in sorted({row["test"] for row in rows}):
         filtered = [row for row in rows if row["test"] == test_name]
+        x_label = parameter_label(test_name)
         charts.append(
             (
                 "line",
-                f"{test_name}: parametr vs srednia poprawa",
-                "wartosc parametru",
-                "srednia poprawa SP-score",
+                f"{x_label} vs srednia poprawa SP-score",
+                x_label,
+                "Srednia poprawa SP-score",
                 group_average(filtered, "wartosc", "srednia_poprawa"),
             )
         )
         charts.append(
             (
                 "line",
-                f"{test_name}: parametr vs sredni SP-score",
-                "wartosc parametru",
-                "sredni SP-score ACO",
+                f"{x_label} vs sredni koncowy SP-score",
+                x_label,
+                "Sredni koncowy SP-score",
                 group_average(filtered, "wartosc", "sredni_SP_ACO"),
             )
         )
@@ -66,18 +76,18 @@ def collect_charts(rows):
     charts.append(
         (
             "bar",
-            "Klasa instancji vs srednia poprawa",
-            "klasa instancji",
-            "srednia poprawa SP-score",
+            "Klasa instancji vs srednia poprawa SP-score",
+            "Klasa instancji",
+            "Srednia poprawa SP-score",
             group_average(rows, "klasa_rozmiaru", "srednia_poprawa"),
         )
     )
     charts.append(
         (
             "bar",
-            "Klasa instancji vs sredni czas",
-            "klasa instancji",
-            "sredni czas [s]",
+            "Klasa instancji vs sredni czas dzialania",
+            "Klasa instancji",
+            "Sredni czas [s]",
             group_average(rows, "klasa_rozmiaru", "sredni_czas"),
         )
     )
